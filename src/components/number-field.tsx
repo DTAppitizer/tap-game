@@ -53,6 +53,10 @@ const styles = StyleSheet.create({
   },
   input: {
     flex: 1,
+    // Web: a text input has a wide default width (about 20 characters) that otherwise
+    // overflows the box and pushes the whole page wider than the screen.
+    width: 0,
+    minWidth: 0,
     color: COLORS.text,
     fontSize: 16,
     paddingVertical: 8,
