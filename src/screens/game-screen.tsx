@@ -125,11 +125,11 @@ export default function GameScreen({ settings, photoUri, onPlayAgain, onExit }: 
   // reached, or gave up when the continue countdown ran out). The recorder stays
   // mounted, hidden, after the game ends until the video has finished saving.
   const [videoUri, setVideoUri] = useState<string | null>(null);
-  const [videoFailed, setVideoFailed] = useState(false);
+  const [videoError, setVideoError] = useState<string | null>(null);
   const [showVideo, setShowVideo] = useState(false);
-  const recorderMounted = settings.recordSession && videoUri === null && !videoFailed;
+  const recorderMounted = settings.recordSession && videoUri === null && videoError === null;
   const onVideo = useCallback((uri: string) => setVideoUri(uri), []);
-  const onVideoError = useCallback(() => setVideoFailed(true), []);
+  const onVideoError = useCallback((reason: string) => setVideoError(reason), []);
 
   // Web: the video lives in memory as a blob: URL; free it when leaving this game.
   useEffect(() => {
@@ -143,7 +143,9 @@ export default function GameScreen({ settings, photoUri, onPlayAgain, onExit }: 
       <Button label="View video" variant="secondary" onPress={() => setShowVideo(true)} />
     </View>
   ) : (
-    <Text style={styles.videoStatus}>{videoFailed ? 'The video couldn’t be recorded.' : 'Saving video…'}</Text>
+    <Text style={styles.videoStatus}>
+      {videoError ? `The video couldn’t be recorded (${videoError}).` : 'Saving video…'}
+    </Text>
   );
 
   useEffect(() => {
@@ -318,7 +320,7 @@ export default function GameScreen({ settings, photoUri, onPlayAgain, onExit }: 
     <View style={styles.screen}>
       {renderBody()}
       {recorderMounted ? (
-        <SessionRecorder recording={!ended} showPreview={!ended} onVideo={onVideo} onError={onVideoError} />
+        <SessionRecorder recording={!ended} onVideo={onVideo} onError={onVideoError} />
       ) : null}
       {showVideo && videoUri ? <SessionVideo uri={videoUri} onClose={() => setShowVideo(false)} /> : null}
     </View>

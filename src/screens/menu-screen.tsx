@@ -113,7 +113,7 @@ export default function MenuScreen({ form, onChangeForm, photoUri, onChangePhoto
   const enabledCount = [form.tapEnabled, form.holdEnabled, form.ffEnabled, form.breakEnabled].filter(Boolean).length;
   const validation = validateSettings(form);
 
-  // Turning filming on asks for the camera and mic right away, so the game doesn't
+  // Turning filming on asks for the camera right away, so the game doesn't
   // stop to ask mid-session.
   async function toggleRecording(enabled: boolean) {
     if (!enabled) return onChangeForm({ ...form, recordSession: false });
@@ -121,8 +121,8 @@ export default function MenuScreen({ form, onChangeForm, photoUri, onChangePhoto
       onChangeForm({ ...form, recordSession: true });
     } else {
       showMessage(
-        'Camera and microphone needed',
-        'To film your session, allow camera and microphone access for this app (in your phone or browser settings), then try again.',
+        'Camera access needed',
+        'To film your session, allow camera access for this app (in your phone or browser settings), then try again.',
       );
     }
   }
@@ -370,7 +370,7 @@ export default function MenuScreen({ form, onChangeForm, photoUri, onChangePhoto
           <Section
             title="Film my session"
             info={INFO.record}
-            hint="The front camera films you, with sound, until the game ends. Watch it after your photo is shown. It stays on this device."
+            hint="The front camera films you (no sound) until the game ends. Watch it after your photo is shown. It stays on this device."
             offHint="Off. Nothing is filmed."
             enabled={form.recordSession}
             onToggle={toggleRecording}

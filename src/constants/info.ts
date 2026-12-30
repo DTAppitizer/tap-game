@@ -122,7 +122,7 @@ export const INFO = {
   record: {
     title: 'Film my session',
     paragraphs: [
-      'When this is on, the front camera films you, with sound, for the whole game. A small preview with a REC badge shows in the corner while you play.',
+      'When this is on, the front camera films you (video only, no sound) for the whole game. Nothing is shown on screen while you play; your phone or browser may show its own camera-in-use light.',
       'Filming starts when the game screen opens and stops when the game ends: when you reach the goal, or when you give up because the continue countdown ran out.',
       'After your photo is shown, tap the screen and press View video to watch it. If no photo is coming, the View video button shows on the end screen instead.',
       'The video stays on this device and is never uploaded. It’s gone once you leave that game, so watch it before you press Play again or Menu.',
