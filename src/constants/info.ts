@@ -122,10 +122,17 @@ export const INFO = {
   record: {
     title: 'Film my session',
     paragraphs: [
-      'When this is on, the front camera films you (video only, no sound) for the whole game. Nothing is shown on screen while you play; your phone or browser may show its own camera-in-use light.',
+      'When this is on, the front camera films you for the whole game. Nothing is shown on screen while you play; your phone or browser may show its own camera-in-use light.',
       'Filming starts when the game screen opens and stops when the game ends: when you reach the goal, or when you give up because the continue countdown ran out.',
-      'After your photo is shown, tap the screen and press View video to watch it. If no photo is coming, the View video button shows on the end screen instead.',
-      'The video stays on this device and is never uploaded. It’s gone once you leave that game, so watch it before you press Play again or Menu.',
+      'After your photo is shown, tap the screen and press View video to watch it, or Save to keep it. If no photo is coming, the buttons show on the end screen instead.',
+      'Saving: in the app it goes straight to your Photos. In a browser, your phone’s share sheet opens (on iPhone, choose Save Video), or the file downloads.',
+      'The video stays on this device and is never uploaded. Unless you save it, it’s gone once you leave that game, so watch or save it before you press Play again or Menu.',
+    ],
+    fields: [
+      [
+        'Record sound',
+        'Records sound with the video. While it’s on, the prompts are played from recorded voice clips instead of your device’s voice, because on iPhones the device voice stops the recording. If recording keeps failing, turn sound off.',
+      ],
     ],
   },
   photo: {

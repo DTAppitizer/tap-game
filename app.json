@@ -36,11 +36,21 @@
         "expo-camera",
         {
           "cameraPermission": "Tap Game uses the front camera to film your session when you turn on Film my session.",
-          "recordAudioAndroid": false
+          "microphonePermission": "Tap Game records sound with your session video when Record sound is on.",
+          "recordAudioAndroid": true
         }
       ],
       "expo-status-bar",
-      "expo-video"
+      "expo-video",
+      "expo-audio",
+      "expo-asset",
+      [
+        "expo-media-library",
+        {
+          "photosPermission": false,
+          "savePhotosPermission": "Tap Game saves your session video to your photos when you choose Save to Photos."
+        }
+      ]
     ]
   }
 }

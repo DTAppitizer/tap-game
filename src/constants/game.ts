@@ -52,6 +52,8 @@ type Choices = {
   ffMaxGapSeconds: number;
   // Film the player with the front camera until the game ends.
   recordSession: boolean;
+  // Record sound with the session video (prompts then play from recorded clips).
+  recordSound: boolean;
 };
 
 export type GameSettings = NumericSettings & Choices;
@@ -71,6 +73,7 @@ export const DEFAULT_FORM: SettingsForm = {
   breakEnabled: false,
   mercyEnabled: false,
   recordSession: false,
+  recordSound: true,
   mercyPercent: 50,
   ffMaxGapSeconds: 0.4,
   goalSeconds: '60',

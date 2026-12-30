@@ -15,12 +15,14 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import Button from '../components/button';
 import ProgressBar from '../components/progress-bar';
+import SaveVideoButton from '../components/save-video-button';
 import SessionRecorder from '../components/session-recorder';
 import SessionVideo from '../components/session-video';
 import { COLORS, type GameSettings, type PromptType } from '../constants/game';
 import { useTapGame } from '../hooks/use-tap-game';
 import { resolveGoalMs } from '../utils/random';
-import { say, stopSpeech } from '../utils/speech';
+import { prepareVoice, releaseVoice, say } from '../utils/speech';
+import type { VoiceLine } from '../utils/voice-lines';
 
 type Props = {
   settings: GameSettings;
@@ -30,7 +32,7 @@ type Props = {
 };
 
 const PROMPT_LABEL: Record<PromptType, string> = { tap: 'TAP', hold: 'HOLD', ff: 'QUICK', break: 'BREAK' };
-const PROMPT_SPOKEN: Record<PromptType, string> = { tap: 'Tap', hold: 'Hold', ff: 'Quick', break: 'Break' };
+const PROMPT_SPOKEN: Record<PromptType, VoiceLine> = { tap: 'tap', hold: 'hold', ff: 'quick', break: 'break' };
 const PROMPT_COLOR: Record<PromptType, string> = {
   tap: COLORS.tap,
   hold: COLORS.hold,
@@ -113,12 +115,17 @@ export default function GameScreen({ settings, photoUri, onPlayAgain, onExit }: 
     Animated.spring(pop, { toValue: 1, speed: 40, bounciness: 10, useNativeDriver: true }).start();
   }, [state.promptCount, promptType, pop]);
 
-  useEffect(() => () => stopSpeech(), []);
+  // With the mic recording, prompts play from recorded clips instead of the speech engine.
+  const micRecording = settings.recordSession && settings.recordSound;
+  useEffect(() => {
+    prepareVoice(micRecording);
+    return () => releaseVoice();
+  }, [micRecording]);
 
   const confirming = state.phase === 'confirm';
   useEffect(() => {
     if (!confirming) return;
-    say('Tap if you want to continue', 1.05);
+    say('continue', 1.05);
   }, [confirming]);
 
   // Session filming: records from when this screen opens until the game ends (goal
@@ -141,6 +148,7 @@ export default function GameScreen({ settings, photoUri, onPlayAgain, onExit }: 
   const videoButton = !settings.recordSession ? null : videoUri ? (
     <View style={styles.buttonRow}>
       <Button label="View video" variant="secondary" onPress={() => setShowVideo(true)} />
+      <SaveVideoButton uri={videoUri} />
     </View>
   ) : (
     <Text style={styles.videoStatus}>
@@ -320,7 +328,12 @@ export default function GameScreen({ settings, photoUri, onPlayAgain, onExit }: 
     <View style={styles.screen}>
       {renderBody()}
       {recorderMounted ? (
-        <SessionRecorder recording={!ended} onVideo={onVideo} onError={onVideoError} />
+        <SessionRecorder
+          recording={!ended}
+          withSound={settings.recordSound}
+          onVideo={onVideo}
+          onError={onVideoError}
+        />
       ) : null}
       {showVideo && videoUri ? <SessionVideo uri={videoUri} onClose={() => setShowVideo(false)} /> : null}
     </View>

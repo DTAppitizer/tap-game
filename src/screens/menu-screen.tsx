@@ -117,12 +117,24 @@ export default function MenuScreen({ form, onChangeForm, photoUri, onChangePhoto
   // stop to ask mid-session.
   async function toggleRecording(enabled: boolean) {
     if (!enabled) return onChangeForm({ ...form, recordSession: false });
-    if (await requestRecordingPermission()) {
+    if (await requestRecordingPermission(form.recordSound)) {
       onChangeForm({ ...form, recordSession: true });
     } else {
       showMessage(
-        'Camera access needed',
-        'To film your session, allow camera access for this app (in your phone or browser settings), then try again.',
+        form.recordSound ? 'Camera and microphone needed' : 'Camera access needed',
+        `To film your session, allow ${form.recordSound ? 'camera and microphone' : 'camera'} access for this app (in your phone or browser settings), then try again.`,
+      );
+    }
+  }
+
+  async function toggleSound(recordSound: boolean) {
+    if (!recordSound) return onChangeForm({ ...form, recordSound: false });
+    if (await requestRecordingPermission(true)) {
+      onChangeForm({ ...form, recordSound: true });
+    } else {
+      showMessage(
+        'Microphone needed',
+        'To record sound, allow microphone access for this app (in your phone or browser settings), then try again.',
       );
     }
   }
@@ -370,12 +382,19 @@ export default function MenuScreen({ form, onChangeForm, photoUri, onChangePhoto
           <Section
             title="Film my session"
             info={INFO.record}
-            hint="The front camera films you (no sound) until the game ends. Watch it after your photo is shown. It stays on this device."
+            hint="The front camera films you until the game ends. Nothing shows while you play. Watch or save it after your photo is shown. It stays on this device unless you save it."
             offHint="Off. Nothing is filmed."
             enabled={form.recordSession}
             onToggle={toggleRecording}
           >
-            {null}
+            <View style={styles.switchRow}>
+              <Text style={styles.switchLabel}>Record sound</Text>
+              <Switch
+                value={form.recordSound}
+                onValueChange={toggleSound}
+                trackColor={{ true: COLORS.accent, false: COLORS.border }}
+              />
+            </View>
           </Section>
 
           {!validation.ok ? (
@@ -395,7 +414,7 @@ export default function MenuScreen({ form, onChangeForm, photoUri, onChangePhoto
               onPress={() => {
                 if (!validation.ok) return;
                 // Must run inside this press so phone browsers allow the spoken prompts.
-                unlockSpeech();
+                unlockSpeech(validation.settings.recordSession && validation.settings.recordSound);
                 onStart(validation.settings);
               }}
             />

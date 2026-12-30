@@ -2,6 +2,7 @@ import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import Button from './button';
+import SaveVideoButton from './save-video-button';
 import type { SessionVideoProps } from './session-video';
 
 // Browser version: a plain <video> element plays the blob: URL from the web recorder.
@@ -10,6 +11,7 @@ export default function SessionVideo({ uri, onClose }: SessionVideoProps) {
   return (
     <View style={[styles.overlay, { paddingTop: insets.top + 12, paddingBottom: insets.bottom + 12 }]}>
       <View style={styles.buttonRow}>
+        <SaveVideoButton uri={uri} />
         <Button label="Close video" variant="secondary" onPress={onClose} />
       </View>
       <View style={styles.video}>
@@ -51,6 +53,7 @@ const styles = StyleSheet.create({
   },
   buttonRow: {
     flexDirection: 'row',
+    gap: 10,
   },
   video: {
     flex: 1,
