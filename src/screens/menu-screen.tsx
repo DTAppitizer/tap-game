@@ -2,7 +2,6 @@ import Slider from '@react-native-community/slider';
 import * as ImagePicker from 'expo-image-picker';
 import type { ReactNode } from 'react';
 import {
-  Alert,
   Image,
   KeyboardAvoidingView,
   Platform,
@@ -30,6 +29,9 @@ import {
 } from '../constants/game';
 import { INFO, type InfoContent } from '../constants/info';
 import { setChance, setEnabled, setMercyChance } from '../utils/balance-chances';
+import { requestRecordingPermission } from '../utils/recording-permission';
+import { showMessage } from '../utils/show-message';
+import { unlockSpeech } from '../utils/speech';
 import { chanceTotal, mercyChanceTotal, validateSettings } from '../utils/validate-settings';
 
 type Props = {
@@ -111,11 +113,25 @@ export default function MenuScreen({ form, onChangeForm, photoUri, onChangePhoto
   const enabledCount = [form.tapEnabled, form.holdEnabled, form.ffEnabled, form.breakEnabled].filter(Boolean).length;
   const validation = validateSettings(form);
 
+  // Turning filming on asks for the camera and mic right away, so the game doesn't
+  // stop to ask mid-session.
+  async function toggleRecording(enabled: boolean) {
+    if (!enabled) return onChangeForm({ ...form, recordSession: false });
+    if (await requestRecordingPermission()) {
+      onChangeForm({ ...form, recordSession: true });
+    } else {
+      showMessage(
+        'Camera and microphone needed',
+        'To film your session, allow camera and microphone access for this app (in your phone or browser settings), then try again.',
+      );
+    }
+  }
+
   async function pickPhoto(source: 'library' | 'camera') {
     if (source === 'camera') {
       const permission = await ImagePicker.requestCameraPermissionsAsync();
       if (!permission.granted) {
-        Alert.alert('Camera access needed', 'Allow camera access in Settings to take a photo.');
+        showMessage('Camera access needed', 'Allow camera access in Settings to take a photo.');
         return;
       }
     }
@@ -351,6 +367,17 @@ export default function MenuScreen({ form, onChangeForm, photoUri, onChangePhoto
             ) : null}
           </Section>
 
+          <Section
+            title="Film my session"
+            info={INFO.record}
+            hint="The front camera films you, with sound, until the game ends. Watch it after your photo is shown. It stays on this device."
+            offHint="Off. Nothing is filmed."
+            enabled={form.recordSession}
+            onToggle={toggleRecording}
+          >
+            {null}
+          </Section>
+
           {!validation.ok ? (
             <View style={styles.errors}>
               {validation.errors.map((error) => (
@@ -365,7 +392,12 @@ export default function MenuScreen({ form, onChangeForm, photoUri, onChangePhoto
             <Button
               label="Start"
               disabled={!validation.ok}
-              onPress={() => validation.ok && onStart(validation.settings)}
+              onPress={() => {
+                if (!validation.ok) return;
+                // Must run inside this press so phone browsers allow the spoken prompts.
+                unlockSpeech();
+                onStart(validation.settings);
+              }}
             />
           </View>
         </ScrollView>

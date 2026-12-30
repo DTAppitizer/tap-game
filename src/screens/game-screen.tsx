@@ -1,5 +1,4 @@
-import * as Speech from 'expo-speech';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Animated,
   BackHandler,
@@ -16,9 +15,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import Button from '../components/button';
 import ProgressBar from '../components/progress-bar';
+import SessionRecorder from '../components/session-recorder';
+import SessionVideo from '../components/session-video';
 import { COLORS, type GameSettings, type PromptType } from '../constants/game';
 import { useTapGame } from '../hooks/use-tap-game';
 import { resolveGoalMs } from '../utils/random';
+import { say, stopSpeech } from '../utils/speech';
 
 type Props = {
   settings: GameSettings;
@@ -69,6 +71,28 @@ export default function GameScreen({ settings, photoUri, onPlayAgain, onExit }: 
   // Web: pointer events cover mouse and touch. Each pointer down counts like a new touch,
   // and the game sees a release only once every pointer is up.
   const activePointers = useRef(new Set<number>());
+  const inputHandlers = useMemo(() => {
+    if (Platform.OS !== 'web') {
+      return {
+        onTouchStart: onPressIn,
+        onTouchEnd: (e: GestureResponderEvent) => allFingersUp(e) && onRelease(),
+        onTouchCancel: (e: GestureResponderEvent) => allFingersUp(e) && onRelease(),
+      };
+    }
+    const pointerUp = (e: PointerEvent) => {
+      const pointers = activePointers.current;
+      if (pointers.delete(e.nativeEvent.pointerId) && pointers.size === 0) onRelease();
+    };
+    return {
+      onPointerDown: (e: PointerEvent) => {
+        activePointers.current.add(e.nativeEvent.pointerId);
+        onPressIn();
+      },
+      onPointerUp: pointerUp,
+      onPointerCancel: pointerUp,
+      onPointerLeave: pointerUp,
+    };
+  }, [onPressIn, onRelease]);
   const insets = useSafeAreaInsets();
   const won = state.phase === 'won';
   const gaveUp = state.phase === 'gaveUp' || state.phase === 'revealed';
@@ -80,23 +104,47 @@ export default function GameScreen({ settings, photoUri, onPlayAgain, onExit }: 
   const [showWinControls, setShowWinControls] = useState(false);
 
   const promptType = state.prompt?.type;
-  const pop = useRef(new Animated.Value(1)).current;
+  // Created once and kept for the life of the screen.
+  const [pop] = useState(() => new Animated.Value(1));
   useEffect(() => {
     if (!promptType) return;
-    Speech.stop();
-    Speech.speak(PROMPT_SPOKEN[promptType], { rate: 1.1 });
+    say(PROMPT_SPOKEN[promptType], 1.1);
     pop.setValue(0.8);
     Animated.spring(pop, { toValue: 1, speed: 40, bounciness: 10, useNativeDriver: true }).start();
   }, [state.promptCount, promptType, pop]);
 
-  useEffect(() => () => void Speech.stop(), []);
+  useEffect(() => () => stopSpeech(), []);
 
   const confirming = state.phase === 'confirm';
   useEffect(() => {
     if (!confirming) return;
-    Speech.stop();
-    Speech.speak('Tap if you want to continue', { rate: 1.05 });
+    say('Tap if you want to continue', 1.05);
   }, [confirming]);
+
+  // Session filming: records from when this screen opens until the game ends (goal
+  // reached, or gave up when the continue countdown ran out). The recorder stays
+  // mounted, hidden, after the game ends until the video has finished saving.
+  const [videoUri, setVideoUri] = useState<string | null>(null);
+  const [videoFailed, setVideoFailed] = useState(false);
+  const [showVideo, setShowVideo] = useState(false);
+  const recorderMounted = settings.recordSession && videoUri === null && !videoFailed;
+  const onVideo = useCallback((uri: string) => setVideoUri(uri), []);
+  const onVideoError = useCallback(() => setVideoFailed(true), []);
+
+  // Web: the video lives in memory as a blob: URL; free it when leaving this game.
+  useEffect(() => {
+    if (Platform.OS !== 'web' || !videoUri) return;
+    return () => URL.revokeObjectURL(videoUri);
+  }, [videoUri]);
+
+  // Shown on the end screens once the video is ready (or while it's still saving).
+  const videoButton = !settings.recordSession ? null : videoUri ? (
+    <View style={styles.buttonRow}>
+      <Button label="View video" variant="secondary" onPress={() => setShowVideo(true)} />
+    </View>
+  ) : (
+    <Text style={styles.videoStatus}>{videoFailed ? 'The video couldn’t be recorded.' : 'Saving video…'}</Text>
+  );
 
   useEffect(() => {
     if (!ended) return;
@@ -123,6 +171,7 @@ export default function GameScreen({ settings, photoUri, onPlayAgain, onExit }: 
     added.length > 0 ? ` (incl. ${added.join(', ')})` : ''
   } · ${state.cleared} prompts`;
 
+  const renderBody = () => {
   if (showPhotoScreen) {
     const summary = won ? goalSummary : `Unlocked after giving up · ${progressSummary}`;
     return (
@@ -151,6 +200,7 @@ export default function GameScreen({ settings, photoUri, onPlayAgain, onExit }: 
               <Button label="Play again" onPress={onPlayAgain} />
               <Button label="Menu" variant="secondary" onPress={onExit} />
             </View>
+            {videoButton}
             <Text style={styles.winSummary}>{summary}</Text>
           </View>
         ) : null}
@@ -185,6 +235,8 @@ export default function GameScreen({ settings, photoUri, onPlayAgain, onExit }: 
               <Text style={styles.durationText}>{clock(state.revealLeftMs)}</Text>
             </>
           ) : null}
+          {/* The video is offered with the photo; when no photo is coming, offer it here. */}
+          {!showUnlock && endScreenReady ? <View style={styles.videoArea}>{videoButton}</View> : null}
         </View>
       </View>
     );
@@ -192,27 +244,6 @@ export default function GameScreen({ settings, photoUri, onPlayAgain, onExit }: 
 
   const prompt = state.prompt;
   const background = state.phase === 'prompt' && prompt ? PROMPT_COLOR[prompt.type] : COLORS.background;
-
-  const pointerUp = (e: PointerEvent) => {
-    const pointers = activePointers.current;
-    if (pointers.delete(e.nativeEvent.pointerId) && pointers.size === 0) onRelease();
-  };
-  const inputHandlers =
-    Platform.OS === 'web'
-      ? {
-          onPointerDown: (e: PointerEvent) => {
-            activePointers.current.add(e.nativeEvent.pointerId);
-            onPressIn();
-          },
-          onPointerUp: pointerUp,
-          onPointerCancel: pointerUp,
-          onPointerLeave: pointerUp,
-        }
-      : {
-          onTouchStart: onPressIn,
-          onTouchEnd: (e: GestureResponderEvent) => allFingersUp(e) && onRelease(),
-          onTouchCancel: (e: GestureResponderEvent) => allFingersUp(e) && onRelease(),
-        };
 
   return (
     <View style={[styles.screen, { backgroundColor: background }, Platform.OS === 'web' && styles.webNoGestures]} {...inputHandlers}>
@@ -279,6 +310,17 @@ export default function GameScreen({ settings, photoUri, onPlayAgain, onExit }: 
 
         <Text style={styles.notice}>{state.notice ?? ' '}</Text>
       </View>
+    </View>
+  );
+  };
+
+  return (
+    <View style={styles.screen}>
+      {renderBody()}
+      {recorderMounted ? (
+        <SessionRecorder recording={!ended} showPreview={!ended} onVideo={onVideo} onError={onVideoError} />
+      ) : null}
+      {showVideo && videoUri ? <SessionVideo uri={videoUri} onClose={() => setShowVideo(false)} /> : null}
     </View>
   );
 }
@@ -401,6 +443,15 @@ const styles = StyleSheet.create({
     paddingBottom: 16,
     gap: 12,
     backgroundColor: 'rgba(0,0,0,0.7)',
+  },
+  videoStatus: {
+    color: 'rgba(255,255,255,0.75)',
+    fontSize: 15,
+    textAlign: 'center',
+  },
+  videoArea: {
+    alignSelf: 'stretch',
+    marginTop: 32,
   },
   winSummary: {
     color: '#fff',

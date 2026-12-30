@@ -50,6 +50,8 @@ type Choices = {
   mercyPercent: number;
   // During an FF prompt, the longest pause between taps before the FF is broken.
   ffMaxGapSeconds: number;
+  // Film the player with the front camera until the game ends.
+  recordSession: boolean;
 };
 
 export type GameSettings = NumericSettings & Choices;
@@ -68,6 +70,7 @@ export const DEFAULT_FORM: SettingsForm = {
   ffEnabled: true,
   breakEnabled: false,
   mercyEnabled: false,
+  recordSession: false,
   mercyPercent: 50,
   ffMaxGapSeconds: 0.4,
   goalSeconds: '60',

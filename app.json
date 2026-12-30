@@ -32,7 +32,16 @@
           "cameraPermission": "Tap Game uses the camera so you can take a reward photo to reveal when you reach your goal."
         }
       ],
-      "expo-status-bar"
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Tap Game uses the front camera to film your session when you turn on Film my session.",
+          "microphonePermission": "Tap Game records sound with your session video when you turn on Film my session.",
+          "recordAudioAndroid": true
+        }
+      ],
+      "expo-status-bar",
+      "expo-video"
     ]
   }
 }
