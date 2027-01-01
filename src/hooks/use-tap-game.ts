@@ -133,8 +133,12 @@ function checkWin(e: Engine, s: GameSettings, baseGoalMs: number, now: number) {
   }
   const roll = Math.random() * 100;
   if (roll < s.mercyAddTimeChance) {
-    const [min, max] = MERCY_EXTRA_GOAL_FRACTION;
-    const extraMs = Math.round((baseGoalMs * randomBetween(min, max)) / 500) * 500 || 500;
+    // A random 10-50% of the starting goal, but never more than the player's max.
+    const [minFraction, maxFraction] = MERCY_EXTRA_GOAL_FRACTION;
+    const capMs = s.mercyAddTimeMaxSeconds * 1000;
+    const upperMs = Math.min(baseGoalMs * maxFraction, capMs);
+    const lowerMs = Math.min(baseGoalMs * minFraction, upperMs);
+    const extraMs = Math.min(Math.round(randomBetween(lowerMs, upperMs) / 500) * 500 || 500, capMs);
     e.mercyAddedMs += extraMs;
     notify(e, `Not yet! +${(extraMs / 1000).toFixed(1)}s`, now, 2500);
     return;

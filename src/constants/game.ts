@@ -34,6 +34,8 @@ type NumericSettings = {
   mercyNoPhotoChance: number;
   mercyWaitMinSeconds: number;
   mercyWaitMaxSeconds: number;
+  // Mercy "add time": the most it can add to the goal, in seconds.
+  mercyAddTimeMaxSeconds: number;
 };
 
 // Settings edited with switches, segments and sliders rather than text fields.
@@ -51,6 +53,8 @@ type Choices = {
   // During an FF prompt, the longest pause between taps before the FF is broken.
   ffMaxGapSeconds: number;
   // Film the player with the front camera until the game ends.
+  // Speak the prompts out loud.
+  voiceEnabled: boolean;
   recordSession: boolean;
   // Record sound with the session video (prompts then play from recorded clips).
   recordSound: boolean;
@@ -72,6 +76,7 @@ export const DEFAULT_FORM: SettingsForm = {
   ffEnabled: true,
   breakEnabled: false,
   mercyEnabled: false,
+  voiceEnabled: true,
   recordSession: false,
   recordSound: true,
   mercyPercent: 50,
@@ -101,6 +106,7 @@ export const DEFAULT_FORM: SettingsForm = {
   mercyNoPhotoChance: '0',
   mercyWaitMinSeconds: '60',
   mercyWaitMaxSeconds: '120',
+  mercyAddTimeMaxSeconds: '30',
 };
 
 // Countdown shown after pressing Start, before the goal clock begins.

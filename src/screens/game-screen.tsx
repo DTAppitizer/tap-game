@@ -21,7 +21,7 @@ import SessionVideo from '../components/session-video';
 import { COLORS, type GameSettings, type PromptType } from '../constants/game';
 import { useTapGame } from '../hooks/use-tap-game';
 import { resolveGoalMs } from '../utils/random';
-import { prepareVoice, releaseVoice, say } from '../utils/speech';
+import { keepAudioAlive, prepareVoice, releaseVoice, say } from '../utils/speech';
 import type { VoiceLine } from '../utils/voice-lines';
 
 type Props = {
@@ -88,6 +88,8 @@ export default function GameScreen({ settings, photoUri, onPlayAgain, onExit }: 
     return {
       onPointerDown: (e: PointerEvent) => {
         activePointers.current.add(e.nativeEvent.pointerId);
+        // A touch counts as a tap, so it can wake audio the phone paused.
+        keepAudioAlive();
         onPressIn();
       },
       onPointerUp: pointerUp,
@@ -110,10 +112,10 @@ export default function GameScreen({ settings, photoUri, onPlayAgain, onExit }: 
   const [pop] = useState(() => new Animated.Value(1));
   useEffect(() => {
     if (!promptType) return;
-    say(PROMPT_SPOKEN[promptType], 1.1);
+    if (settings.voiceEnabled) say(PROMPT_SPOKEN[promptType], 1.1);
     pop.setValue(0.8);
     Animated.spring(pop, { toValue: 1, speed: 40, bounciness: 10, useNativeDriver: true }).start();
-  }, [state.promptCount, promptType, pop]);
+  }, [state.promptCount, promptType, pop, settings.voiceEnabled]);
 
   // With the mic recording, prompts play from recorded clips instead of the speech engine.
   const micRecording = settings.recordSession && settings.recordSound;
@@ -125,8 +127,8 @@ export default function GameScreen({ settings, photoUri, onPlayAgain, onExit }: 
   const confirming = state.phase === 'confirm';
   useEffect(() => {
     if (!confirming) return;
-    say('continue', 1.05);
-  }, [confirming]);
+    if (settings.voiceEnabled) say('continue', 1.05);
+  }, [confirming, settings.voiceEnabled]);
 
   // Session filming: records from when this screen opens until the game ends (goal
   // reached, or gave up when the continue countdown ran out). The recorder stays

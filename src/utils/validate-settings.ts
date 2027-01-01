@@ -29,6 +29,7 @@ const NUMERIC_FIELDS: NumericField[] = [
   'mercyNoPhotoChance',
   'mercyWaitMinSeconds',
   'mercyWaitMaxSeconds',
+  'mercyAddTimeMaxSeconds',
 ];
 
 export function parse(value: string) {
@@ -133,6 +134,9 @@ export function validateSettings(form: SettingsForm): ValidationResult {
       errors.push(`Mercy ${bad[0]} chance must be between 0 and 100%.`);
     } else if (Math.abs(mercyChanceTotal(form) - 100) > 0.001) {
       errors.push('Mercy outcome chances must add up to 100%.');
+    }
+    if (s.mercyAddTimeChance > 0 && (!Number.isFinite(s.mercyAddTimeMaxSeconds) || s.mercyAddTimeMaxSeconds <= 0)) {
+      errors.push('Mercy add time max must be more than 0 seconds.');
     }
     if (s.mercyWaitChance > 0) checkRange(errors, 'Mercy wait', s.mercyWaitMinSeconds, s.mercyWaitMaxSeconds);
   }

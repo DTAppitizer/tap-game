@@ -221,6 +221,17 @@ export default function MenuScreen({ form, onChangeForm, photoUri, onChangePhoto
           </Section>
 
           <Section
+            title="Voice prompts"
+            info={INFO.voice}
+            hint="Each new prompt is spoken out loud."
+            offHint="Off. The prompts are only shown, not spoken."
+            enabled={form.voiceEnabled}
+            onToggle={(voiceEnabled) => onChangeForm({ ...form, voiceEnabled })}
+          >
+            {null}
+          </Section>
+
+          <Section
             title="Tap prompt"
             info={INFO.tap}
             hint="Tap the screen once."
@@ -342,6 +353,12 @@ export default function MenuScreen({ form, onChangeForm, photoUri, onChangePhoto
               value={form.mercyAddTimeChance}
               onChange={(text) => onChangeForm(setMercyChance(form, 'addTime', text))}
             />
+            <NumberField
+              label="Add time max"
+              unit="s"
+              value={form.mercyAddTimeMaxSeconds}
+              onChangeText={set('mercyAddTimeMaxSeconds')}
+            />
             <ChanceSlider
               label="Wait chance"
               value={form.mercyWaitChance}
@@ -406,6 +423,14 @@ export default function MenuScreen({ form, onChangeForm, photoUri, onChangePhoto
               ))}
             </View>
           ) : null}
+
+          <View style={styles.tip}>
+            <Text style={styles.tipTitle}>Before you start</Text>
+            <Text style={styles.tipText}>
+              Put your phone in airplane mode (or turn on Do Not Disturb) so calls, texts and notifications
+              can’t interrupt the game.
+            </Text>
+          </View>
 
           <View style={styles.buttonRow}>
             <Button
@@ -559,6 +584,24 @@ const styles = StyleSheet.create({
     fontWeight: '800',
   },
   warningText: {
+    color: COLORS.text,
+    fontSize: 14,
+    lineHeight: 20,
+  },
+  tip: {
+    backgroundColor: 'rgba(79,140,255,0.12)',
+    borderColor: COLORS.accent,
+    borderWidth: 1,
+    borderRadius: 12,
+    padding: 12,
+    gap: 4,
+  },
+  tipTitle: {
+    color: COLORS.accent,
+    fontSize: 15,
+    fontWeight: '800',
+  },
+  tipText: {
     color: COLORS.text,
     fontSize: 14,
     lineHeight: 20,

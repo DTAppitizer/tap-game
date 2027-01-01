@@ -8,13 +8,19 @@ import { VOICE_CLIPS, VOICE_LINES, VOICE_TEXT, type VoiceLine } from './voice-li
 // audio session and stops the camera's recording. See speech.web.ts for the browser version.
 
 let players: Partial<Record<VoiceLine, AudioPlayer>> | null = null;
+// True only while a game screen is open; nothing speaks outside a game.
+let active = false;
 
 // Only needed on web; a no-op here.
 export function unlockSpeech(_withMic: boolean) {}
 
+// Only needed on web; a no-op here.
+export function keepAudioAlive() {}
+
 // Call when a game starts. useClips: the microphone is recording.
 export function prepareVoice(useClips: boolean) {
   releaseVoice();
+  active = true;
   if (!useClips) return;
   // Lets the clips play while the camera records sound.
   void setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true });
@@ -23,6 +29,7 @@ export function prepareVoice(useClips: boolean) {
 }
 
 export function say(line: VoiceLine, rate = 1) {
+  if (!active) return;
   if (players) {
     const player = players[line];
     if (!player) return;
@@ -42,6 +49,7 @@ export function stopSpeech() {
 
 // Call when the game screen closes.
 export function releaseVoice() {
+  active = false;
   if (players) {
     Object.values(players).forEach((p) => p?.remove());
     players = null;

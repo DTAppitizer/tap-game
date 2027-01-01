@@ -119,6 +119,13 @@ export const INFO = {
       ['Break min / Break max', 'Each break picks a random length between these.'],
     ],
   },
+  voice: {
+    title: 'Voice prompts',
+    paragraphs: [
+      'When this is on, each new prompt is said out loud (“Tap”, “Hold”, “Quick”, “Break”), and so is “Tap if you want to continue”.',
+      'Turn it off to play without sound. The prompts still show on screen as usual.',
+    ],
+  },
   record: {
     title: 'Film my session',
     paragraphs: [
@@ -148,7 +155,7 @@ export const INFO = {
     paragraphs: [
       '⚠ WARNING: With Mercy mode on, there’s a real chance your photo never shows up at all, even after you reach the goal. Only turn it on if you’re OK with that.',
       'When you reach the goal, the game rolls against the slider. If the roll passes, you see your photo. If it fails, there’s no mercy, and one of three outcomes happens, picked using the chances you set:',
-      `• Add time: ${MERCY_EXTRA_GOAL_FRACTION[0] * 100}–${MERCY_EXTRA_GOAL_FRACTION[1] * 100}% of your starting goal is added and you keep playing. When you reach the new goal, it rolls again.`,
+      `• Add time: ${MERCY_EXTRA_GOAL_FRACTION[0] * 100}–${MERCY_EXTRA_GOAL_FRACTION[1] * 100}% of your starting goal is added, but never more than Add time max, and you keep playing. When you reach the new goal, it rolls again.`,
       '• Wait: you have to wait a random time between the wait min and max before the photo unlocks.',
       '• No photo: you won, but the photo isn’t shown this time.',
       'Mercy mode only works when a reward photo is chosen. It never applies when you give up. Giving up always shows the photo after Give up mode’s wait.',
@@ -159,6 +166,7 @@ export const INFO = {
         '100% always shows the photo. 0% means there’s never mercy, so one of the outcomes below always happens. Anything in between is a mix.',
       ],
       ['Add time chance', 'Out of the no-mercy outcomes, how likely it is that more time is added to the goal.'],
+      ['Add time max', 'The most time, in seconds, that one Add time can add to the goal.'],
       ['Wait chance', 'Out of the no-mercy outcomes, how likely it is that you have to wait before the photo shows.'],
       ['Wait min / Wait max', 'How long that wait can be, in seconds. Each time, a random length between these is picked.'],
       ['No photo chance', 'Out of the no-mercy outcomes, how likely it is that the photo isn’t shown at all.'],
